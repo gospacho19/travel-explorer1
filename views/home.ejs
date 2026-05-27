@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <%- include('partials/head') %>
+</head>
+<body>
+  <%- include('partials/header') %>
+
+  <main id="main" class="page-home">
+    <section class="hero">
+      <div class="container">
+        <div class="hero__content">
+          <span class="eyebrow">Discover the world</span>
+          <h1 class="hero__title">
+            Every country, <em>thoughtfully</em> at your fingertips.
+          </h1>
+          <p class="hero__lede">
+            Search 250+ destinations. Compare them side by side. Save your
+            shortlist. Travel Explorer turns curiosity into your next itinerary.
+          </p>
+
+          <form class="hero__search" action="/explore" method="GET" role="search">
+            <label for="hero-search" class="sr-only">Search countries</label>
+            <div class="search-field">
+              <svg class="search-field__icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-3.5-3.5"/></svg>
+              <input type="search" id="hero-search" name="q" placeholder="Try Japan, Iceland, or Peru…" autocomplete="off" autocapitalize="words">
+              <button type="submit" class="btn btn--primary">Search</button>
+            </div>
+          </form>
+
+          <% if (apiAvailable) { %>
+            <p class="hero__meta"><strong><%= totalCountries.toLocaleString() %></strong> countries indexed · Live weather · Free, no sign-up needed</p>
+          <% } else { %>
+            <p class="hero__meta hero__meta--warning">External APIs are temporarily unreachable. Browse the cached data or check back shortly.</p>
+          <% } %>
+        </div>
+
+        <div class="hero__visual" aria-hidden="true">
+          <div class="hero__compass">
+            <svg viewBox="0 0 200 200" width="100%" height="100%">
+              <defs>
+                <radialGradient id="compass-glow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="var(--accent-soft)"/>
+                  <stop offset="100%" stop-color="transparent"/>
+                </radialGradient>
+              </defs>
+              <circle cx="100" cy="100" r="95" fill="url(#compass-glow)"/>
+              <circle cx="100" cy="100" r="80" fill="none" stroke="currentColor" stroke-width="0.5" opacity="0.3"/>
+              <circle cx="100" cy="100" r="65" fill="none" stroke="currentColor" stroke-width="0.5" opacity="0.2"/>
+              <circle cx="100" cy="100" r="45" fill="none" stroke="currentColor" stroke-width="0.5" opacity="0.15"/>
+              <g stroke="currentColor" stroke-width="1" stroke-linecap="round">
+                <line x1="100" y1="10" x2="100" y2="25"/>
+                <line x1="100" y1="175" x2="100" y2="190"/>
+                <line x1="10" y1="100" x2="25" y2="100"/>
+                <line x1="175" y1="100" x2="190" y2="100"/>
+              </g>
+              <polygon points="100,30 110,100 100,170 90,100" fill="currentColor" opacity="0.85"/>
+              <polygon points="100,30 110,100 100,100" fill="var(--accent)" opacity="0.9"/>
+              <circle cx="100" cy="100" r="4" fill="currentColor"/>
+              <text x="100" y="22" text-anchor="middle" font-family="Fraunces, serif" font-size="11" fill="currentColor" font-weight="600">N</text>
+              <text x="100" y="186" text-anchor="middle" font-family="Fraunces, serif" font-size="11" fill="currentColor" font-weight="600">S</text>
+              <text x="22" y="104" text-anchor="middle" font-family="Fraunces, serif" font-size="11" fill="currentColor" font-weight="600">W</text>
+              <text x="178" y="104" text-anchor="middle" font-family="Fraunces, serif" font-size="11" fill="currentColor" font-weight="600">E</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="featured" aria-labelledby="featured-title">
+      <div class="container">
+        <header class="section-header">
+          <div>
+            <span class="eyebrow">Selected destinations</span>
+            <h2 id="featured-title" class="section-title">Where curious travellers are looking</h2>
+          </div>
+          <a href="/explore" class="link-arrow">Browse all countries
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+          </a>
+        </header>
+
+        <% if (featured.length === 0) { %>
+          <div class="empty-state">
+            <p>Featured destinations could not be loaded right now. Please try again in a moment.</p>
+          </div>
+        <% } else { %>
+          <ul class="country-grid country-grid--featured" role="list">
+            <% featured.forEach(function(c, i){ %>
+              <li class="country-card" style="--reveal-delay: <%= i * 60 %>ms">
+                <a href="/country/<%= c.code %>" class="country-card__link">
+                  <div class="country-card__media">
+                    <img loading="lazy" src="<%= c.flagImage %>" alt="<%= c.flagAlt %>" width="320" height="200">
+                    <span class="country-card__flag-emoji" aria-hidden="true"><%= c.flag %></span>
+                  </div>
+                  <div class="country-card__body">
+                    <h3 class="country-card__title"><%= c.name %></h3>
+                    <p class="country-card__meta">
+                      <%= c.region %><% if (c.capital) { %> · <%= c.capital %><% } %>
+                    </p>
+                  </div>
+                </a>
+              </li>
+            <% }); %>
+          </ul>
+        <% } %>
+      </div>
+    </section>
+
+    <section class="value-props">
+      <div class="container">
+        <ul class="value-props__list" role="list">
+          <li class="value-prop">
+            <div class="value-prop__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            </div>
+            <h3 class="value-prop__title">Trusted data</h3>
+            <p class="value-prop__text">Country information drawn directly from open, well-maintained public APIs and updated continuously.</p>
+          </li>
+          <li class="value-prop">
+            <div class="value-prop__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3l3 4-3 4M3 7h14M10 21l-3-4 3-4M21 17H7"/></svg>
+            </div>
+            <h3 class="value-prop__title">Compare in context</h3>
+            <p class="value-prop__text">Put up to four countries side by side — population, area, languages, currency and climate at a glance.</p>
+          </li>
+          <li class="value-prop">
+            <div class="value-prop__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            </div>
+            <h3 class="value-prop__title">Your travel list</h3>
+            <p class="value-prop__text">Save destinations to a private wishlist, add personal notes, and pick up planning where you left off.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <% if (!currentUser) { %>
+      <section class="cta-band">
+        <div class="container">
+          <div class="cta-band__inner">
+            <h2 class="cta-band__title">Build your travel shortlist.</h2>
+            <p class="cta-band__text">Create a free account to save countries, jot down ideas, and never lose track of where you're dreaming of next.</p>
+            <a href="/register" class="btn btn--primary btn--lg">Create your free account</a>
+          </div>
+        </div>
+      </section>
+    <% } %>
+  </main>
+
+  <%- include('partials/footer') %>
+  <script src="<%= asset('/js/main.js') %>"></script>
+</body>
+</html>

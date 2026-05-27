@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <%- include('partials/head') %>
+</head>
+<body>
+  <%- include('partials/header') %>
+
+  <main id="main" class="page-explore">
+    <section class="explore-hero">
+      <div class="container">
+        <span class="eyebrow">The world, indexed</span>
+        <h1 class="page-title">Explore countries</h1>
+        <p class="page-lede">Search by name, filter by region, sort by population. Click any country to dive in.</p>
+
+        <form class="explore-filters" action="/explore" method="GET" role="search">
+          <div class="search-field">
+            <svg class="search-field__icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-3.5-3.5"/></svg>
+            <input type="search" id="explore-search" name="q" value="<%= query %>" placeholder="Search countries…" autocomplete="off" aria-label="Search countries">
+            <% if (query) { %>
+              <a href="/explore" class="search-field__clear" aria-label="Clear search">×</a>
+            <% } %>
+          </div>
+
+          <div class="filter-group">
+            <label for="region" class="filter-group__label">Region</label>
+            <select id="region" name="region">
+              <option value="">All regions</option>
+              <% regions.forEach(function(r){ %>
+                <option value="<%= r %>" <%= region === r ? 'selected' : '' %>><%= r %></option>
+              <% }); %>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label for="sort" class="filter-group__label">Sort by</label>
+            <select id="sort" name="sort">
+              <option value="name" <%= sort === 'name' ? 'selected' : '' %>>Name (A–Z)</option>
+              <option value="population-desc" <%= sort === 'population-desc' ? 'selected' : '' %>>Population (high → low)</option>
+              <option value="population-asc" <%= sort === 'population-asc' ? 'selected' : '' %>>Population (low → high)</option>
+              <option value="area-desc" <%= sort === 'area-desc' ? 'selected' : '' %>>Area (largest first)</option>
+            </select>
+          </div>
+
+          <button type="submit" class="btn btn--primary">Apply</button>
+        </form>
+
+        <p class="explore-summary" role="status" aria-live="polite">
+          <% if (list.length === 0) { %>
+            No countries match your filters.
+          <% } else if (query || region) { %>
+            Showing <strong><%= list.length.toLocaleString() %></strong> result<%= list.length === 1 ? '' : 's' %><% if (query) { %> for "<%= query %>"<% } %><% if (region) { %> in <%= region %><% } %>
+          <% } else { %>
+            Showing all <strong><%= list.length.toLocaleString() %></strong> countries
+          <% } %>
+        </p>
+      </div>
+    </section>
+
+    <section class="explore-results">
+      <div class="container">
+        <% if (list.length === 0) { %>
+          <div class="empty-state">
+            <div class="empty-state__icon" aria-hidden="true">
+              <svg viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="28" cy="28" r="18"/><path d="M42 42l14 14"/></svg>
+            </div>
+            <h2 class="empty-state__title">No matches</h2>
+            <p class="empty-state__text">Try a different spelling, clear your filters, or browse all countries.</p>
+            <a href="/explore" class="btn btn--secondary">Clear filters</a>
+          </div>
+        <% } else { %>
+          <ul class="country-grid" role="list">
+            <% list.forEach(function(c, i){ %>
+              <li class="country-card" style="--reveal-delay: <%= Math.min(i, 12) * 40 %>ms">
+                <a href="/country/<%= c.code %>" class="country-card__link">
+                  <div class="country-card__media">
+                    <img loading="lazy" src="<%= c.flagImage %>" alt="<%= c.flagAlt %>" width="320" height="200">
+                    <span class="country-card__flag-emoji" aria-hidden="true"><%= c.flag %></span>
+                  </div>
+                  <div class="country-card__body">
+                    <h3 class="country-card__title"><%= c.name %></h3>
+                    <p class="country-card__meta">
+                      <%= c.region %><% if (c.capital) { %> · <%= c.capital %><% } %>
+                    </p>
+                    <dl class="country-card__stats">
+                      <div>
+                        <dt>Population</dt>
+                        <dd><%= c.population ? c.population.toLocaleString() : '—' %></dd>
+                      </div>
+                      <div>
+                        <dt>Area</dt>
+                        <dd><%= c.area ? c.area.toLocaleString() + ' km²' : '—' %></dd>
+                      </div>
+                    </dl>
+                  </div>
+                </a>
+              </li>
+            <% }); %>
+          </ul>
+        <% } %>
+      </div>
+    </section>
+  </main>
+
+  <%- include('partials/footer') %>
+  <script src="<%= asset('/js/main.js') %>"></script>
+</body>
+</html>

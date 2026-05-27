@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <%- include('partials/head') %>
+</head>
+<body>
+  <%- include('partials/header') %>
+
+  <main id="main" class="page-about">
+    <div class="container about-container">
+      <header class="about-header">
+        <span class="eyebrow">About this project</span>
+        <h1 class="page-title">A small portal with a big horizon</h1>
+        <p class="page-lede">Travel Explorer was built as the practical component for the and User Experience Design module. 
+      </header>
+
+      <section class="about-section">
+        <h2 class="section-title">What it does</h2>
+        <p>Browse 250+ countries. Search by name, filter by region, sort by population or area. Open any country to see facts at a glance: capital, currency, languages, time zones, the lot -alongside beautiful photography and the current weather in the capital. Create a free account to save destinations to a private wishlist and add personal notes.</p>
+      </section>
+
+      <section class="about-section">
+        <h2 class="section-title">How it works</h2>
+        <p>The app is a Node.js + Express server that renders HTML on each request (no client-side framework). It pulls country information from <a href="https://restcountries.com" target="_blank" rel="noopener">REST Countries</a>, live weather from <a href="https://openweathermap.org" target="_blank" rel="noopener">OpenWeatherMap</a>, and destination photography from <a href="https://unsplash.com?utm_source=travel_explorer&utm_medium=referral" target="_blank" rel="noopener">Unsplash</a>. User accounts and wishlists are stored in a local SQLite database. Sessions sit in encrypted, HTTP-only cookies. Each external request is cached in memory so the experience stays fast and the upstreams stay happy.</p>
+      </section>
+
+      <section class="about-section">
+        <h2 class="section-title">What was emphasised</h2>
+        <dl class="about-list">
+          <div>
+            <dt>Accessibility</dt>
+            <dd>Semantic HTML, visible focus, keyboard navigation, WCAG-AA colour contrast, ARIA where the markup needs help, and a skip-to-content link.</dd>
+          </div>
+          <div>
+            <dt>Responsive design</dt>
+            <dd>A mobile-first layout that uses CSS Grid and fluid type to gracefully expand from a 360-pixel phone to a 1600-pixel desktop.</dd>
+          </div>
+          <div>
+            <dt>Performance</dt>
+            <dd>Compressed responses, cached upstream data, lazy-loaded images, font display: swap, and minimal client-side JavaScript.</dd>
+          </div>
+          <div>
+            <dt>SEO</dt>
+            <dd>Server-rendered markup, unique titles and descriptions per page, Open Graph and Twitter cards, JSON-LD structured data on country pages, a generated sitemap, and a robots.txt.</dd>
+          </div>
+          <div>
+            <dt>Security practices</dt>
+            <dd>Helmet security headers, parameterised SQL, bcrypt-hashed passwords, rate-limited auth endpoints, session-fixation defence on sign-in, and a strict same-site cookie policy.</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="about-section about-section--cta">
+        <h2 class="section-title">Ready to explore?</h2>
+        <p>Pick somewhere new on the map.</p>
+        <a href="/explore" class="btn btn--primary btn--lg">Start exploring</a>
+      </section>
+    </div>
+  </main>
+
+  <%- include('partials/footer') %>
+  <script src="<%= asset('/js/main.js') %>"></script>
+</body>
+</html>

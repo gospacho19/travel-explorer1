@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <%- include('partials/head') %>
+</head>
+<body>
+  <%- include('partials/header') %>
+
+  <main id="main" class="page-favorites">
+    <section class="explore-hero">
+      <div class="container">
+        <span class="eyebrow">Your private list</span>
+        <h1 class="page-title">My wishlist</h1>
+        <p class="page-lede"><% if (list.length === 0) { %>You haven't saved any countries yet.<% } else { %>You've saved <strong><%= list.length %></strong> <%= list.length === 1 ? 'destination' : 'destinations' %>. Add personal notes — what you want to see, where to eat, who to travel with.<% } %></p>
+      </div>
+    </section>
+
+    <section class="explore-results">
+      <div class="container">
+        <% if (list.length === 0) { %>
+          <div class="empty-state">
+            <div class="empty-state__icon" aria-hidden="true">
+              <svg viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M55 16a15 15 0 0 0-21 0L32 18l-2-2a15 15 0 0 0-21 21l2 2 21 21 21-21 2-2a15 15 0 0 0 0-21z"/></svg>
+            </div>
+            <h2 class="empty-state__title">No saves yet</h2>
+            <p class="empty-state__text">Head over to Explore, find a country that catches your eye, and tap "Save to wishlist".</p>
+            <a href="/explore" class="btn btn--primary">Start exploring</a>
+          </div>
+        <% } else { %>
+          <ul class="favorites-list" role="list">
+            <% list.forEach(function(f){ %>
+              <li class="favorite-item" data-code="<%= f.country_code %>">
+                <div class="favorite-item__main">
+                  <span class="favorite-item__flag" aria-hidden="true"><%= f.flag_emoji %></span>
+                  <div>
+                    <h3 class="favorite-item__name">
+                      <a href="/country/<%= f.country_code %>"><%= f.country_name %></a>
+                    </h3>
+                    <p class="favorite-item__meta"><%= f.region %><% if (f.capital) { %> · <%= f.capital %><% } %></p>
+                  </div>
+                  <button type="button" class="btn btn--ghost btn--sm favorite-remove" data-code="<%= f.country_code %>" aria-label="Remove <%= f.country_name %> from wishlist">Remove</button>
+                </div>
+                <label class="favorite-item__note">
+                  <span class="favorite-item__note-label">Your notes</span>
+                  <textarea data-code="<%= f.country_code %>" rows="2" maxlength="500" placeholder="Things to see, where to stay, when to go…"><%= f.note %></textarea>
+                  <span class="favorite-item__note-status" aria-live="polite"></span>
+                </label>
+              </li>
+            <% }); %>
+          </ul>
+        <% } %>
+      </div>
+    </section>
+  </main>
+
+  <%- include('partials/footer') %>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="<%= asset('/js/main.js') %>"></script>
+  <script src="<%= asset('/js/favorites.js') %>"></script>
+</body>
+</html>

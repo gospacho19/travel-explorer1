@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <%- include('partials/head') %>
+
+  <script type="application/ld+json" nonce="<%= cspNonce %>">
+    {
+      "@context": "https://schema.org",
+      "@type": "Country",
+      "name": "<%= country.name %>",
+      "alternateName": "<%= country.officialName %>",
+      "containedInPlace": "<%= country.region %>",
+      <% if (country.capital) { %>"capital": "<%= country.capital %>",<% } %>
+      <% if (country.population) { %>"populationNumber": <%= country.population %>,<% } %>
+      <% if (country.area) { %>"area": "<%= country.area %> km²",<% } %>
+      "url": "/country/<%= country.code %>"
+    }
+  </script>
+</head>
+<body>
+  <%- include('partials/header') %>
+
+  <main id="main" class="page-country">
+    <article>
+      <% if (heroPhoto) { %>
+        <header class="country-hero country-hero--photo" style="background-image: linear-gradient(180deg, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.65) 100%), url('<%= heroPhoto.url %>')">
+          <div class="container country-hero__inner">
+            <nav aria-label="Breadcrumb" class="breadcrumb breadcrumb--on-photo">
+              <ol>
+                <li><a href="/">Home</a></li>
+                <li><a href="/explore">Explore</a></li>
+                <% if (country.region) { %>
+                  <li><a href="/explore?region=<%= encodeURIComponent(country.region) %>"><%= country.region %></a></li>
+                <% } %>
+                <li aria-current="page"><%= country.name %></li>
+              </ol>
+            </nav>
+
+            <div class="country-hero__photo-inner">
+              <span class="eyebrow eyebrow--on-photo"><%= country.region %><% if (country.subregion) { %> · <%= country.subregion %><% } %></span>
+              <h1 class="country-hero__title country-hero__title--on-photo"><%= country.flag %> <%= country.name %></h1>
+              <p class="country-hero__subtitle country-hero__subtitle--on-photo"><%= country.officialName %></p>
+
+              <div class="country-hero__actions">
+                <% if (currentUser) { %>
+                  <button type="button" class="btn btn--primary favorite-btn" data-code="<%= country.code %>" data-favorited="<%= isFavorited %>" aria-pressed="<%= isFavorited %>">
+                    <svg class="favorite-btn__icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                    <span class="favorite-btn__label-add">Save to wishlist</span>
+                    <span class="favorite-btn__label-remove">Saved</span>
+                  </button>
+                <% } else { %>
+                  <a href="/login?next=<%= encodeURIComponent('/country/' + country.code) %>" class="btn btn--primary">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                    Sign in to save
+                  </a>
+                <% } %>
+
+                <a href="/compare?codes=<%= country.code %>" class="btn btn--on-photo">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3l3 4-3 4M3 7h14M10 21l-3-4 3-4M21 17H7"/></svg>
+                  Compare
+                </a>
+
+                <% if (country.mapsUrl) { %>
+                  <a href="<%= country.mapsUrl %>" target="_blank" rel="noopener noreferrer" class="btn btn--on-photo">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    View on map
+                  </a>
+                <% } %>
+              </div>
+
+              <p class="country-hero__photo-credit">
+                Photo by <a href="<%= heroPhoto.authorUrl %>" target="_blank" rel="noopener noreferrer"><%= heroPhoto.author %></a> on <a href="https://unsplash.com?utm_source=travel_explorer&utm_medium=referral" target="_blank" rel="noopener noreferrer">Unsplash</a>
+              </p>
+            </div>
+          </div>
+        </header>
+      <% } else { %>
+        <header class="country-hero" style="--flag-bg: url('<%= country.flagImage %>')">
+          <div class="country-hero__overlay"></div>
+          <div class="container country-hero__inner">
+            <nav aria-label="Breadcrumb" class="breadcrumb">
+              <ol>
+                <li><a href="/">Home</a></li>
+                <li><a href="/explore">Explore</a></li>
+                <% if (country.region) { %>
+                  <li><a href="/explore?region=<%= encodeURIComponent(country.region) %>"><%= country.region %></a></li>
+                <% } %>
+                <li aria-current="page"><%= country.name %></li>
+              </ol>
+            </nav>
+
+            <div class="country-hero__main">
+              <div class="country-hero__flag-wrap">
+                <img class="country-hero__flag" src="<%= country.flagImage %>" alt="<%= country.flagAlt %>" width="320" height="200">
+              </div>
+              <div class="country-hero__text">
+                <span class="eyebrow"><%= country.region %><% if (country.subregion) { %> · <%= country.subregion %><% } %></span>
+                <h1 class="country-hero__title"><%= country.flag %> <%= country.name %></h1>
+                <p class="country-hero__subtitle"><%= country.officialName %></p>
+
+                <div class="country-hero__actions">
+                  <% if (currentUser) { %>
+                    <button type="button" class="btn btn--primary favorite-btn" data-code="<%= country.code %>" data-favorited="<%= isFavorited %>" aria-pressed="<%= isFavorited %>">
+                      <svg class="favorite-btn__icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                      <span class="favorite-btn__label-add">Save to wishlist</span>
+                      <span class="favorite-btn__label-remove">Saved</span>
+                    </button>
+                  <% } else { %>
+                    <a href="/login?next=<%= encodeURIComponent('/country/' + country.code) %>" class="btn btn--primary">
+                      Sign in to save
+                    </a>
+                  <% } %>
+                  <a href="/compare?codes=<%= country.code %>" class="btn btn--secondary">Compare</a>
+                  <% if (country.mapsUrl) { %>
+                    <a href="<%= country.mapsUrl %>" target="_blank" rel="noopener noreferrer" class="btn btn--ghost">View on map</a>
+                  <% } %>
+                </div>
+              </div>
+            </div>
+          </div>
+        </header>
+      <% } %>
+
+      <div class="container country-content">
+        <div class="country-layout">
+          <section class="country-section">
+            <h2 class="section-title">At a glance</h2>
+            <dl class="fact-grid">
+              <% if (country.capital) { %>
+                <div class="fact">
+                  <dt>Capital</dt>
+                  <dd><%= country.capital %></dd>
+                </div>
+              <% } %>
+              <% if (country.population) { %>
+                <div class="fact">
+                  <dt>Population</dt>
+                  <dd><%= country.population.toLocaleString() %></dd>
+                </div>
+              <% } %>
+              <% if (country.area) { %>
+                <div class="fact">
+                  <dt>Area</dt>
+                  <dd><%= country.area.toLocaleString() %> km²</dd>
+                </div>
+              <% } %>
+              <% if (country.languages.length) { %>
+                <div class="fact">
+                  <dt>Language<%= country.languages.length === 1 ? '' : 's' %></dt>
+                  <dd><%= country.languages.join(', ') %></dd>
+                </div>
+              <% } %>
+              <% if (country.currencies.length) { %>
+                <div class="fact">
+                  <dt>Currency</dt>
+                  <dd>
+                    <% country.currencies.forEach(function(cur, idx){ %>
+                      <%= cur.name %> (<%= cur.symbol || cur.code %>)<%= idx < country.currencies.length - 1 ? ', ' : '' %>
+                    <% }); %>
+                  </dd>
+                </div>
+              <% } %>
+              <% if (country.timezones.length) { %>
+                <div class="fact">
+                  <dt>Timezone<%= country.timezones.length === 1 ? '' : 's' %></dt>
+                  <dd><%= country.timezones.slice(0, 3).join(', ') %><% if (country.timezones.length > 3) { %> +<%= country.timezones.length - 3 %> more<% } %></dd>
+                </div>
+              <% } %>
+              <% if (country.drivingSide) { %>
+                <div class="fact">
+                  <dt>Drives on</dt>
+                  <dd style="text-transform: capitalize"><%= country.drivingSide %></dd>
+                </div>
+              <% } %>
+              <% if (country.tld.length) { %>
+                <div class="fact">
+                  <dt>Web domain</dt>
+                  <dd><%= country.tld[0] %></dd>
+                </div>
+              <% } %>
+            </dl>
+          </section>
+
+          <% if (currentWeather && country.capital) { %>
+            <aside class="weather-card" aria-labelledby="weather-title">
+              <h2 id="weather-title" class="weather-card__title">Right now in <%= country.capital %></h2>
+              <div class="weather-card__display">
+                <% if (currentWeather.iconUrl) { %>
+                  <img class="weather-card__icon-img" src="<%= currentWeather.iconUrl %>" alt="" width="80" height="80">
+                <% } %>
+                <span class="weather-card__temp"><%= currentWeather.temperature %>°C</span>
+              </div>
+              <p class="weather-card__label"><%= currentWeather.label %></p>
+              <dl class="weather-card__details">
+                <div>
+                  <dt>Feels like</dt>
+                  <dd><%= currentWeather.feelsLike %>°C</dd>
+                </div>
+                <div>
+                  <dt>Humidity</dt>
+                  <dd><%= currentWeather.humidity %>%</dd>
+                </div>
+                <div>
+                  <dt>Wind</dt>
+                  <dd><%= currentWeather.windSpeed %> km/h</dd>
+                </div>
+              </dl>
+              <p class="weather-card__source">via OpenWeatherMap</p>
+            </aside>
+          <% } %>
+        </div>
+
+        <% if (gallery && gallery.length) { %>
+          <section class="country-section gallery-section">
+            <h2 class="section-title">A glimpse of <%= country.name %></h2>
+            <ul class="photo-gallery" role="list">
+              <% gallery.forEach(function(p){ %>
+                <li class="photo-gallery__item">
+                  <a href="<%= p.link %>" target="_blank" rel="noopener noreferrer" class="photo-gallery__link">
+                    <img loading="lazy" src="<%= p.urlSmall %>" alt="<%= p.alt %>">
+                    <span class="photo-gallery__credit">
+                      <%= p.author %>
+                    </span>
+                  </a>
+                </li>
+              <% }); %>
+            </ul>
+            <p class="gallery-attribution">Photos via <a href="https://unsplash.com?utm_source=travel_explorer&utm_medium=referral" target="_blank" rel="noopener noreferrer">Unsplash</a></p>
+          </section>
+        <% } %>
+
+        <section class="related">
+          <h2 class="section-title">Keep exploring</h2>
+          <div class="related__actions">
+            <a href="/explore?region=<%= encodeURIComponent(country.region) %>" class="btn btn--secondary">
+              More countries in <%= country.region %>
+            </a>
+            <a href="/compare?codes=<%= country.code %>" class="btn btn--ghost">
+              Compare <%= country.name %> with…
+            </a>
+          </div>
+        </section>
+      </div>
+    </article>
+  </main>
+
+  <%- include('partials/footer') %>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="<%= asset('/js/main.js') %>"></script>
+  <script src="<%= asset('/js/country.js') %>"></script>
+</body>
+</html>

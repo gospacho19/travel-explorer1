@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <%- include('partials/head') %>
+</head>
+<body>
+  <%- include('partials/header') %>
+
+  <main id="main" class="page-compare">
+    <section class="explore-hero">
+      <div class="container">
+        <span class="eyebrow">Side by side</span>
+        <h1 class="page-title">Compare countries</h1>
+        <p class="page-lede">Pick up to four destinations and see them next to each other. Population, area, language, currency — all the headline figures, lined up so the differences pop.</p>
+
+        <form class="compare-picker" action="/compare" method="GET" id="compare-form">
+          <label for="compare-add" class="filter-group__label">Add a country</label>
+          <div class="compare-picker__row">
+            <div class="search-field" style="flex: 1">
+              <svg class="search-field__icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-3.5-3.5"/></svg>
+              <input type="search" id="compare-add" placeholder="Type a country name…" list="all-countries" autocomplete="off">
+              <datalist id="all-countries">
+                <% allCountries.forEach(function(c){ %>
+                  <option value="<%= c.name %>" data-code="<%= c.code %>"></option>
+                <% }); %>
+              </datalist>
+            </div>
+            <button type="button" class="btn btn--primary" id="compare-add-btn">Add</button>
+          </div>
+          <input type="hidden" name="codes" id="compare-codes" value="<%= list.map(c => c.code).join(',') %>">
+        </form>
+      </div>
+    </section>
+
+    <section class="compare-results">
+      <div class="container">
+        <% if (list.length === 0) { %>
+          <div class="empty-state">
+            <div class="empty-state__icon" aria-hidden="true">
+              <svg viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 8l9 12-9 12M50 8l-9 12 9 12M8 20h36M8 44h36"/></svg>
+            </div>
+            <h2 class="empty-state__title">Nothing to compare yet</h2>
+            <p class="empty-state__text">Add at least two countries above to see them side by side. A few suggestions to get started:</p>
+            <div class="empty-state__suggestions">
+              <a href="/compare?codes=JP,KR,CN" class="chip">Japan vs Korea vs China</a>
+              <a href="/compare?codes=FR,IT,ES" class="chip">France vs Italy vs Spain</a>
+              <a href="/compare?codes=US,CA,MX" class="chip">USA vs Canada vs Mexico</a>
+              <a href="/compare?codes=AU,NZ" class="chip">Australia vs New Zealand</a>
+            </div>
+          </div>
+        <% } else { %>
+          <div class="compare-grid" style="--cols: <%= list.length %>">
+            <div class="compare-grid__label-col" aria-hidden="true">
+              <div class="compare-grid__header"></div>
+              <div class="compare-grid__row-label">Capital</div>
+              <div class="compare-grid__row-label">Region</div>
+              <div class="compare-grid__row-label">Population</div>
+              <div class="compare-grid__row-label">Area</div>
+              <div class="compare-grid__row-label">Languages</div>
+              <div class="compare-grid__row-label">Currency</div>
+              <div class="compare-grid__row-label">Drives on</div>
+            </div>
+
+            <% list.forEach(function(c){ %>
+              <div class="compare-grid__col">
+                <div class="compare-grid__header">
+                  <a href="/country/<%= c.code %>" class="compare-card">
+                    <img loading="lazy" src="<%= c.flagImage %>" alt="<%= c.flagAlt %>" width="200" height="120">
+                    <h3><%= c.flag %> <%= c.name %></h3>
+                  </a>
+                  <button type="button" class="compare-grid__remove" data-code="<%= c.code %>" aria-label="Remove <%= c.name %>">×</button>
+                </div>
+                <div class="compare-grid__cell"><span class="compare-grid__mobile-label">Capital</span><%= c.capital || '—' %></div>
+                <div class="compare-grid__cell"><span class="compare-grid__mobile-label">Region</span><%= c.region %><% if (c.subregion) { %> · <%= c.subregion %><% } %></div>
+                <div class="compare-grid__cell"><span class="compare-grid__mobile-label">Population</span><%= c.population ? c.population.toLocaleString() : '—' %></div>
+                <div class="compare-grid__cell"><span class="compare-grid__mobile-label">Area</span><%= c.area ? c.area.toLocaleString() + ' km²' : '—' %></div>
+                <div class="compare-grid__cell"><span class="compare-grid__mobile-label">Languages</span><%= c.languages.length ? c.languages.join(', ') : '—' %></div>
+                <div class="compare-grid__cell"><span class="compare-grid__mobile-label">Currency</span>
+                  <% if (c.currencies.length) { %>
+                    <%= c.currencies.map(cur => cur.name + (cur.symbol ? ' (' + cur.symbol + ')' : '')).join(', ') %>
+                  <% } else { %>—<% } %>
+                </div>
+                <div class="compare-grid__cell" style="text-transform: capitalize"><span class="compare-grid__mobile-label">Drives on</span><%= c.drivingSide || '—' %></div>
+              </div>
+            <% }); %>
+          </div>
+        <% } %>
+      </div>
+    </section>
+  </main>
+
+  <%- include('partials/footer') %>
+  <script src="<%= asset('/js/main.js') %>"></script>
+  <script src="<%= asset('/js/compare.js') %>"></script>
+</body>
+</html>

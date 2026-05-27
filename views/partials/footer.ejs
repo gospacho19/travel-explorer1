@@ -1,0 +1,49 @@
+<footer class="site-footer" role="contentinfo">
+  <div class="container site-footer__inner">
+    <div class="site-footer__brand">
+      <span class="brand__name">Travel Explorer</span>
+      <p class="site-footer__tagline">Discover the world, one country at a time.</p>
+    </div>
+
+    <nav class="site-footer__nav" aria-label="Footer">
+      <div>
+        <h3 class="site-footer__heading">Explore</h3>
+        <ul>
+          <li><a href="/explore">All countries</a></li>
+          <li><a href="/compare">Compare</a></li>
+          <li><a href="/explore?region=Asia">Asia</a></li>
+          <li><a href="/explore?region=Europe">Europe</a></li>
+          <li><a href="/explore?region=Africa">Africa</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3 class="site-footer__heading">Account</h3>
+        <ul>
+          <% if (currentUser) { %>
+            <li><a href="/favorites">My wishlist</a></li>
+            <li>
+              <form method="POST" action="/logout">
+                <button type="submit" class="link-button">Sign out</button>
+              </form>
+            </li>
+          <% } else { %>
+            <li><a href="/login">Sign in</a></li>
+            <li><a href="/register">Create account</a></li>
+          <% } %>
+        </ul>
+      </div>
+      <div>
+        <h3 class="site-footer__heading">About</h3>
+        <ul>
+          <li><a href="/about">About this project</a></li>
+          <li><a href="/sitemap.xml">Sitemap</a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <div class="site-footer__credits">
+      <p>Data from <a href="https://restcountries.com" rel="noopener" target="_blank">REST Countries</a> · Weather from <a href="https://openweathermap.org" rel="noopener" target="_blank">OpenWeatherMap</a> · Photos from <a href="https://unsplash.com?utm_source=travel_explorer&utm_medium=referral" rel="noopener" target="_blank">Unsplash</a>.</p>
+      <p>© <%= new Date().getFullYear() %> Travel Explorer.</p>
+    </div>
+  </div>
+</footer>

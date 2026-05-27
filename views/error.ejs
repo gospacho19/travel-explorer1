@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <%- include('partials/head') %>
+</head>
+<body>
+  <%- include('partials/header') %>
+
+  <main id="main" class="page-error">
+    <div class="container error-container">
+      <div class="error-card">
+        <span class="error-card__status"><%= status %></span>
+        <h1 class="error-card__title"><%= heading %></h1>
+        <p class="error-card__message"><%= message %></p>
+        <div class="error-card__actions">
+          <a href="/" class="btn btn--primary">Back to home</a>
+          <a href="/explore" class="btn btn--ghost">Explore countries</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <%- include('partials/footer') %>
+  <script src="<%= asset('/js/main.js') %>"></script>
+</body>
+</html>
